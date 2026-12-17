@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DONU® — UNDERGROUND ARCHIVE // CASABLANCA</title>
+    <!-- Inline SVG Favicon: DONU Crimson Sigil -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23101010'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23FF1E2D' stroke-width='2'/%3E%3Cpath d='M16 14 L23 26 L32 22 L41 26 L48 14 L50 38 C48 49 40 54 32 56 C24 54 16 49 14 38 Z' fill='%23E5E5DC'/%3E%3Cpath d='M21 34 L27 37 L23 40 Z M43 34 L37 37 L41 40 Z' fill='%23FF1E2D'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Anton (Condensed Industrial Sans), Silkscreen (Pixel Accent), Space Mono (Monospace) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        condensed: ['Anton', 'Impact', 'sans-serif'],
+                        pixel: ['Silkscreen', 'monospace'],
+                        mono: ['"Space Mono"', 'monospace'],
+                    },
+                    colors: {
+                        washed: '#101010',
+                        surface: '#161615',
+                        surface2: '#1E1E1C',
+                        dirty: '#E5E5DC',
+                        acid: '#FF1E2D',
+                        crimson: '#B80014',
+                        concrete: '#7A7A72',
+                        silver: '#A8A89E',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-washed: #101010;
+            --fg-dirty: #E5E5DC;
+            --accent-red: #FF1E2D;
+            --accent-crimson: #B80014;
+            --muted-concrete: #7A7A72;
+            --muted-silver: #A8A89E;
+        }
+
+        body {
+            background-color: var(--bg-washed);
+            color: var(--fg-dirty);
+            font-family: 'Space Mono', monospace;
+            overflow-x: hidden;
+        }
+
+        /* Custom cursor on fine pointer devices */
+        @media (pointer: fine) {
+            .has-custom-cursor, .has-custom-cursor * {
+                cursor: none !important;
+            }
+        }
+
+        #donu-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid #FF1E2D;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.14s ease, height 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+            mix-blend-mode: screen;
+            display: none;
+        }
+        #donu-cursor::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 4px;
+            background: #FF1E2D;
+            border-radius: 9999px;
+            transform: translate(-50%, -50%);
+        }
+        #donu-cursor.cursor-active {
+            width: 34px;
+            height: 34px;
+            border-color: #FF1E2D;
+            background-color: rgba(255, 30, 45, 0.16);
+        }
+
+        /* Procedural photocopy noise, faint scratches & scanlines */
+        .zine-texture-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 70;
+            background-image:
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(229, 229, 220, 0.025) 0px,
+                    rgba(229, 229, 220, 0.025) 1px,
+                    transparent 1px,
+                    transparent 4px
+                ),
+                radial-gradient(rgba(229, 229, 220, 0.08) 1px, transparent 0);
+            background-size: 100% 4px, 6px 6px;
+        }
+
+        #grain-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 71;
+            opacity: 0.12;
+            mix-blend-mode: overlay;
+        }
+
+        /* Halftone dot utility */
+        .halftone-bg {
+            background-image: radial-gradient(rgba(255, 30, 45, 0.2) 1px, transparent 1px);
+            background-size: 10px 10px;
+        }
+
+        /* Subtle DONU® Logo Glitch */
+        @keyframes donuGlitch {
+            0%, 92%, 100% {
+                transform: translate(0, 0) skewX(0deg);
+                text-shadow: none;
+            }
+            93% {
+                transform: translate(-2px, 1px) skewX(-4deg);
+                text-shadow: 2px 0 #FF1E2D, -2px 0 #B80014;
+            }
+            95% {
+                transform: translate(2px, -1px) skewX(3deg);
+                text-shadow: -2px 0 #FF1E2D, 2px 0 #E5E5DC;
+            }
+            97% {
+                transform: translate(-1px, 0) skewX(-2deg);
+                text-shadow: 1px 0 #FF1E2D;
+            }
+        }
+        .logo-glitch {
+            animation: donuGlitch 6s infinite;
+        }
+        .logo-glitch:hover {
+            animation: donuGlitch 0.9s infinite;
+            color: #FF1E2D;
+        }
+
+        /* Distorted Underground Red Button */
+        .acid-skew-btn {
+            background-color: #FF1E2D;
+            color: #101010;
+            transform: skewX(-8deg);
+            box-shadow: 4px 4px 0px #E5E5DC;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+        }
+        .acid-skew-btn > span {
+            display: inline-block;
+            transform: skewX(8deg);
+        }
+        .acid-skew-btn:hover {
+            transform: skewX(-8deg) translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #B80014;
+            background-color: #ff3b47;
+        }
+        .acid-skew-btn:active {
+            transform: skewX(-8deg) translate(2px, 2px);
+            box-shadow: 2px 2px 0px #E5E5DC;
+        }
+
+        /* Continuous Marquee Ticker */
+        @keyframes tickerScroll {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            animation: tickerScroll 24s linear infinite;
+        }
+        .ticker-track:hover {
+            animation-play-state: paused;
+        }
+
+        /* Product Card Hover Spec Reveal */
+        .archive-card {
+            border: 1px solid #2d2d2a;
+            background-color: #161615;
+            transition: border-color 0.18s ease, transform 0.18s ease;
+        }
+        .archive-card:hover {
+            border-color: #FF1E2D;
+            transform: translateY(-2px);
+        }
+        .archive-card .hover-drawer {
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.18s ease, transform 0.18s ease;
+        }
+        .archive-card:hover .hover-drawer,
+        .archive-card:focus-within .hover-drawer {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #101010; }
+        ::-webkit-scrollbar-thumb { background: #2d2d2a; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF1E2D; }
+    </style>
+</head>
+<body class="bg-washed text-dirty antialiased selection:bg-acid selection:text-washed">
+
+    <!-- Custom Underground Red Cursor (desktop pointer only) -->
+    <div id="donu-cursor" aria-hidden="true"></div>
+
+    <!-- Procedural Photocopy Grain & Scanline / Scratch Texture -->
+    <div class="zine-texture-layer" aria-hidden="true"></div>
+    <canvas id="grain-canvas" aria-hidden="true"></canvas>
+
+    <!-- Toast / Feedback Banner (replaces alert/confirm) -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-[90] hidden max-w-sm border border-acid bg-washed px-4 py-3 text-xs font-mono text-dirty shadow-[4px_4px_0px_#B6FF00]">
+        <div class="flex items-center justify-between gap-3">
+            <span id="toast-text" class="text-acid font-bold">SYSTEM LOG</span>
+            <button onclick="hideToast()" class="text-silver hover:text-acid">[X]</button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER & NAVIGATION                                                   -->
+    <!-- ===================================================================== -->
+    <header id="top" class="sticky top-0 z-40 border-b border-[#2B2B28] bg-washed/95 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="h-16 flex items-center justify-between gap-4">
+                <!-- Left: DONU® Logo -->
+                <a href="#home" class="flex items-center gap-2.5 group shrink-0" aria-label="DONU Underground Archive Home">
+                    <!-- Custom image logo hook: replace <svg> below with <img src="donu-logo.png" alt="DONU®" class="h-8 w-auto" /> -->
+                    <span class="w-8 h-8 border border-acid bg-surface2 flex items-center justify-center group-hover:bg-acid transition-colors">
+                        <svg viewBox="0 0 32 32" class="w-5 h-5 fill-acid group-hover:fill-washed transition-colors">
+                            <path d="M5 4 L10 13 L16 10 L22 13 L27 4 L28.5 19 C27 25 22 28 16 29.5 C10 28 5 25 3.5 19 Z"/>
+                        </svg>
+                    </span>
+                    <span class="font-condensed logo-glitch text-3xl sm:text-4xl tracking-tight text-dirty leading-none">
+                        DONU<sup class="font-mono text-xs text-acid ml-0.5">®</sup>
+                    </span>
+                </a>
+
+                <!-- Center Navigation Links -->
+                <nav class="hidden md:flex items-center gap-7 font-pixel text-xs tracking-wider text-silver">
+                    <a href="#home" class="hover:text-acid transition-colors">HOME</a>
+                    <a href="#shop" class="hover:text-acid transition-colors">SHOP</a>
+                    <a href="#archive" class="hover:text-acid transition-colors">ARCHIVE</a>
+                    <a href="#about" class="hover:text-acid transition-colors">ABOUT</a>
+                    <a href="#contact" class="hover:text-acid transition-colors">CONTACT</a>
+                </nav>
+
+                <!-- Right Actions: Bag + Mobile Hamburger -->
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <button onclick="openBagDrawer()" class="px-3 py-1.5 border border-dirty/40 hover:border-acid hover:text-acid text-[11px] font-mono uppercase tracking-wider transition-colors">
+                        BAG <span id="header-bag-count" class="text-acid font-bold">[0]</span>
+                    </button>
+
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu(true)" class="md:hidden px-2.5 py-1.5 border border-acid text-acid font-pixel text-xs" aria-label="Open Mobile Menu">
+                        MENU
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Line directly underneath header row -->
+            <div class="py-1.5 border-t border-[#20201E] flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-[0.16em] text-concrete uppercase">
+                <span>INDEPENDENT CLOTHING ARCHIVE / CASABLANCA, MOROCCO.</span>
+                <span class="hidden sm:inline text-acid/80">VOL. 02 // Y2K + TECH</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="toggleMobileMenu(false)" class="fixed inset-0 bg-black/80 backdrop-blur-xs"></div>
+        <aside class="fixed top-0 right-0 h-full w-72 max-w-[85vw] bg-washed border-l border-acid p-6 flex flex-col justify-between z-10">
+            <div>
+                <div class="flex items-center justify-between pb-4 border-b border-[#2B2B28]">
+                    <span class="font-condensed text-2xl text-acid">DONU® NAV</span>
+                    <button onclick="toggleMobileMenu(false)" class="font-pixel text-xs text-dirty hover:text-acid border border-[#333] px-2 py-1">ESC</button>
+                </div>
+                <nav class="mt-6 flex flex-col gap-4 font-pixel text-base text-dirty">
+                    <a href="#home" onclick="toggleMobileMenu(false)" class="hover:text-acid py-1 border-b border-[#1d1d1b]">HOME</a>
+                    <a href="#shop" onclick="toggleMobileMenu(false)" class="hover:text-acid py-1 border-b border-[#1d1d1b]">SHOP</a>
+                    <a href="#archive" onclick="toggleMobileMenu(false)" class="hover:text-acid py-1 border-b border-[#1d1d1b]">ARCHIVE</a>
+                    <a href="#about" onclick="toggleMobileMenu(false)" class="hover:text-acid py-1 border-b border-[#1d1d1b]">ABOUT</a>
+                    <a href="#contact" onclick="toggleMobileMenu(false)" class="hover:text-acid py-1 border-b border-[#1d1d1b]">CONTACT</a>
+                </nav>
+            </div>
+            <div class="text-[10px] font-mono text-concrete space-y-1 border-t border-[#2B2B28] pt-4">
+                <p class="text-acid">CASABLANCA, MOROCCO</p>
+                <p>@DONUESSENTIALS</p>
+                <p>END OF TRANSMISSION_2006.</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HERO SECTION                                                          -->
+    <!-- ===================================================================== -->
+    <section id="home" class="relative border-b border-[#2B2B28]">
+        <div class="relative min-h-[78vh] sm:min-h-[86vh] flex items-end overflow-hidden bg-surface">
+            <!-- Bespoke Editorial Hero Canvas/SVG Illustration: Model in Oversized Vintage Technical Shell/Cargo Against Graffiti Wall -->
+            <div class="absolute inset-0 w-full h-full">
+                <!-- Optional swap: place a custom editorial photo here if desired -->
+                <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full object-cover" role="img" aria-label="Editorial model in oversized vintage technical shell against a graffiti wall">
+                    <defs>
+                        <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#191917"/>
+                            <stop offset="55%" stop-color="#121210"/>
+                            <stop offset="100%" stop-color="#0b0b0a"/>
+                        </linearGradient>
+                        <linearGradient id="heroScrim" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#101010" stop-opacity="0.35"/>
+                            <stop offset="55%" stop-color="#101010" stop-opacity="0.55"/>
+                            <stop offset="100%" stop-color="#101010" stop-opacity="0.95"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Concrete & Graffiti Wall Backdrop -->
+                    <rect width="1440" height="900" fill="url(#wallGrad)"/>
+
+                    <!-- Concrete panel seams -->
+                    <line x1="0" y1="240" x2="1440" y2="240" stroke="#262623" stroke-width="2"/>
+                    <line x1="0" y1="540" x2="1440" y2="540" stroke="#222220" stroke-width="2"/>
+                    <line x1="480" y1="0" x2="480" y2="900" stroke="#1e1e1c" stroke-width="2"/>
+                    <line x1="980" y1="0" x2="980" y2="900" stroke="#1e1e1c" stroke-width="2"/>
+
+                    <!-- Raw Graffiti Tags & Street Stencils on Left & Right Walls -->
+                    <g opacity="0.58">
+                        <!-- Underground red wildstyle/tag -->
+                        <path d="M80 210 C110 130, 175 125, 195 190 C215 250, 265 130, 325 160 C370 182, 355 245, 415 205"
+                              fill="none" stroke="#FF1E2D" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M95 250 L390 235" stroke="#B80014" stroke-width="3" stroke-dasharray="16 8"/>
+                        <!-- Dirty white & silver tags -->
+                        <text x="90" y="330" fill="#E5E5DC" font-family="Anton, sans-serif" font-size="68" letter-spacing="6" opacity="0.28">CASA // 06</text>
+                        <text x="960" y="220" fill="#A8A89E" font-family="Silkscreen, monospace" font-size="26" opacity="0.45">DN-ARCHIVE</text>
+                        <path d="M1010 270 Q1140 210 1260 285 T1410 250" fill="none" stroke="#B80014" stroke-width="7" opacity="0.38"/>
+                        <circle cx="1180" cy="390" r="64" fill="none" stroke="#FF1E2D" stroke-width="4" stroke-dasharray="10 6" opacity="0.42"/>
+                    </g>
+
+                    <!-- Halftone cluster on right -->
+                    <g fill="#FF1E2D" opacity="0.25">
+                        <circle cx="1220" cy="520" r="3"/><circle cx="1238" cy="520" r="3"/><circle cx="1256" cy="520" r="3"/><circle cx="1274" cy="520" r="3"/>
+                        <circle cx="1220" cy="538" r="3"/><circle cx="1238" cy="538" r="3"/><circle cx="1256" cy="538" r="3"/><circle cx="1274" cy="538" r="3"/>
+                        <circle cx="1220" cy="556" r="3"/><circle cx="1238" cy="556" r="3"/><circle cx="1256" cy="556" r="3"/><circle cx="1274" cy="556" r="3"/>
+                    </g>
+
+                    <!-- Editorial Model Silhouette in Oversized Technical Shell & Baggy Cargo Pants -->
+                    <g transform="translate(760, 115)">
+                        <!-- Back/Side Tech Harness Straps -->
+                        <path d="M155 155 L110 390 M265 155 L310 390" stroke="#FF1E2D" stroke-width="4" opacity="0.88"/>
+
+                        <!-- Head & Y2K Visor / Beanie -->
+                        <ellipse cx="210" cy="82" rx="34" ry="42" fill="#232320" stroke="#E5E5DC" stroke-width="2"/>
+                        <path d="M174 72 C176 34, 244 34, 246 72 Z" fill="#141412" stroke="#E5E5DC" stroke-width="2"/>
+                        <!-- Technical Goggle / Visor -->
+                        <rect x="178" y="68" width="64" height="16" rx="2" fill="#101010" stroke="#FF1E2D" stroke-width="2"/>
+                        <line x1="184" y1="74" x2="215" y2="74" stroke="#FF1E2D" stroke-width="1.5"/>
+
+                        <!-- Oversized Boxy Technical Shell Jacket -->
+                        <path d="M128 135 L292 135 L345 275 L295 300 L272 215 L278 420 L142 420 L148 215 L125 300 L75 275 Z"
+                              fill="#1A1A18" stroke="#E5E5DC" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- Storm flap & technical seams -->
+                        <line x1="210" y1="135" x2="210" y2="420" stroke="#FF1E2D" stroke-width="2"/>
+                        <rect x="160" y="235" width="38" height="48" fill="none" stroke="#A8A89E" stroke-width="1.5"/>
+                        <rect x="222" y="235" width="38" height="48" fill="none" stroke="#A8A89E" stroke-width="1.5"/>
+                        <!-- Technical spec stamp on chest -->
+                        <text x="230" y="185" fill="#FF1E2D" font-family="Space Mono, monospace" font-size="10" letter-spacing="1.5">G.H3O // 06</text>
+
+                        <!-- Wide Baggy Parachute / Cargo Trousers -->
+                        <path d="M144 420 L206 420 L196 720 L122 720 Z" fill="#151513" stroke="#E5E5DC" stroke-width="2.2"/>
+                        <path d="M214 420 L276 420 L298 720 L224 720 Z" fill="#151513" stroke="#E5E5DC" stroke-width="2.2"/>
+                        <!-- Cargo pockets & drawcord hem -->
+                        <rect x="116" y="510" width="34" height="72" fill="#1c1c19" stroke="#FF1E2D" stroke-width="1.5"/>
+                        <rect x="270" y="510" width="34" height="72" fill="#1c1c19" stroke="#FF1E2D" stroke-width="1.5"/>
+                        <line x1="122" y1="695" x2="196" y2="695" stroke="#FF1E2D" stroke-width="2.5"/>
+                        <line x1="224" y1="695" x2="298" y2="695" stroke="#FF1E2D" stroke-width="2.5"/>
+
+                        <!-- Chunky Y2K Technical Runners -->
+                        <path d="M114 720 L198 720 L204 756 L104 756 Z" fill="#E5E5DC" stroke="#101010" stroke-width="2"/>
+                        <path d="M222 720 L306 720 L316 756 L216 756 Z" fill="#E5E5DC" stroke="#101010" stroke-width="2"/>
+                        <rect x="104" y="746" width="100" height="10" fill="#FF1E2D"/>
+                        <rect x="216" y="746" width="100" height="10" fill="#FF1E2D"/>
+                    </g>
+
+                    <!-- Atmospheric Scrim for Text Legibility -->
+                    <rect width="1440" height="900" fill="url(#heroScrim)"/>
+                </svg>
+            </div>
+
+            <!-- Hero Overlay Content -->
+            <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16">
+                <div class="max-w-3xl">
+                    <p class="font-pixel text-xs sm:text-sm text-acid tracking-widest mb-2">
+                        [ CASABLANCA UNDERGROUND ZINE &amp; ARCHIVE ]
+                    </p>
+
+                    <h1 class="font-condensed text-6xl sm:text-8xl md:text-9xl uppercase tracking-tight leading-[0.9] text-dirty">
+                        DONU<sup class="font-mono text-2xl sm:text-4xl text-acid ml-1">®</sup>
+                    </h1>
+
+                    <p class="font-condensed text-3xl sm:text-5xl md:text-6xl uppercase tracking-tight text-acid mt-2 leading-none">
+                        NOT MADE TO FIT IN.
+                    </p>
+
+                    <p class="font-pixel text-xs sm:text-sm tracking-[0.22em] text-silver mt-4 uppercase">
+                        SUBCULTURE / TECHNICAL / VINTAGE
+                    </p>
+
+                    <div class="mt-8 flex flex-wrap items-center gap-4">
+                        <a href="#shop" class="acid-skew-btn inline-block px-7 py-3.5 font-condensed text-xl sm:text-2xl tracking-wide uppercase">
+                            <span>SHOP THE ARCHIVE</span>
+                        </a>
+                        <a href="#archive" class="px-5 py-3.5 border border-dirty/50 hover:border-acid text-dirty hover:text-acid font-mono text-xs uppercase tracking-widest transition-colors">
+                            ZINE DOCUMENTS →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scrolling Ticker Bar -->
+        <div class="w-full overflow-hidden border-t border-acid/40 bg-washed py-2.5">
+            <div class="ticker-track font-mono text-xs sm:text-sm tracking-[0.22em] text-acid uppercase">
+                <span class="px-6">VINTAGE FINDS // TECHNICAL WEAR // ONE-OF-ONE PIECES // CASABLANCA.</span>
+                <span class="px-6 text-silver">✦</span>
+                <span class="px-6">VINTAGE FINDS // TECHNICAL WEAR // ONE-OF-ONE PIECES // CASABLANCA.</span>
+                <span class="px-6 text-silver">✦</span>
+                <span class="px-6">VINTAGE FINDS // TECHNICAL WEAR // ONE-OF-ONE PIECES // CASABLANCA.</span>
+                <span class="px-6 text-silver">✦</span>
+                <!-- Seamless duplicate -->
+                <span class="px-6">VINTAGE FINDS // TECHNICAL WEAR // ONE-OF-ONE PIECES // CASABLANCA.</span>
+                <span class="px-6 text-silver">✦</span>
+                <span class="px-6">VINTAGE FINDS // TECHNICAL WEAR // ONE-OF-ONE PIECES // CASABLANCA.</span>
+                <span class="px-6 text-silver">✦</span>
+                <span class="px-6">VINTAGE FINDS // TECHNICAL WEAR // ONE-OF-ONE PIECES // CASABLANCA.</span>
+                <span class="px-6 text-silver">✦</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FEATURED COLLECTION / SHOP ("CURRENT ROTATION.")                      -->
+    <!-- ===================================================================== -->
+    <section id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#2B2B28]">
+            <div>
+                <p class="font-pixel text-xs text-acid tracking-widest mb-1">01 // CATALOGUE &amp; ROTATION</p>
+                <h2 class="font-condensed text-5xl sm:text-7xl uppercase tracking-tight text-dirty leading-none">
+                    CURRENT ROTATION.
+                </h2>
+            </div>
+
+            <!-- Archive Listing Editor Trigger -->
+            <div class="flex flex-wrap items-center gap-3">
+                <button onclick="openEditorModal()" class="px-4 py-2.5 border border-acid bg-acid/10 hover:bg-acid text-acid hover:text-washed font-pixel text-xs uppercase transition-colors">
+                    + ADD / EDIT LISTINGS
+                </button>
+                <button onclick="resetListingsToDefault()" class="px-3.5 py-2.5 border border-[#383834] hover:border-dirty text-silver hover:text-dirty font-mono text-[11px] uppercase transition-colors">
+                    RESET DEFAULT
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Bar + Search + Availability -->
+        <div class="py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#1E1E1C]">
+            <!-- Category Pills -->
+            <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-1">
+                <button data-cat="ALL" onclick="setCategoryFilter('ALL')" class="cat-btn px-3.5 py-1.5 bg-acid text-washed font-pixel text-xs uppercase whitespace-nowrap">ALL</button>
+                <button data-cat="TECHNICAL" onclick="setCategoryFilter('TECHNICAL')" class="cat-btn px-3.5 py-1.5 border border-[#33332F] text-silver hover:border-acid hover:text-acid font-pixel text-xs uppercase whitespace-nowrap transition-colors">TECHNICAL</button>
+                <button data-cat="TOPS / JERSEYS" onclick="setCategoryFilter('TOPS / JERSEYS')" class="cat-btn px-3.5 py-1.5 border border-[#33332F] text-silver hover:border-acid hover:text-acid font-pixel text-xs uppercase whitespace-nowrap transition-colors">TOPS / JERSEYS</button>
+                <button data-cat="BOTTOMS / GEAR" onclick="setCategoryFilter('BOTTOMS / GEAR')" class="cat-btn px-3.5 py-1.5 border border-[#33332F] text-silver hover:border-acid hover:text-acid font-pixel text-xs uppercase whitespace-nowrap transition-colors">BOTTOMS / GEAR</button>
+                <button data-cat="HARDWARE" onclick="setCategoryFilter('HARDWARE')" class="cat-btn px-3.5 py-1.5 border border-[#33332F] text-silver hover:border-acid hover:text-acid font-pixel text-xs uppercase whitespace-nowrap transition-colors">HARDWARE</button>
+            </div>
+
+            <!-- Search & Availability Filter -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="SEARCH ITEM, BRAND OR DN-001..."
+                       class="px-3.5 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-xs font-mono text-dirty placeholder:text-concrete w-full sm:w-64">
+
+                <select id="status-filter" onchange="renderCatalog()" class="px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-xs font-mono text-silver uppercase">
+                    <option value="ALL">ALL STATUS</option>
+                    <option value="AVAILABLE">AVAILABLE ONLY</option>
+                    <option value="RESERVED">RESERVED</option>
+                    <option value="SOLD">SOLD</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Irregular Editorial Product Grid -->
+        <div id="product-grid" class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6">
+            <!-- Dynamically populated by JS -->
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ARCHIVE SECTION ("DOCUMENTS FROM THE UNDERGROUND.")                   -->
+    <!-- ===================================================================== -->
+    <section id="archive" class="border-y border-[#2B2B28] bg-surface/60 py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <p class="font-pixel text-xs text-acid tracking-widest mb-1">02 // ZINE PLATES &amp; PAST DROPS</p>
+                    <h2 class="font-condensed text-5xl sm:text-7xl uppercase tracking-tight text-dirty leading-none">
+                        DOCUMENTS FROM THE UNDERGROUND.
+                    </h2>
+                </div>
+                <p class="text-xs font-mono text-silver max-w-sm">
+                    Photocopied contact sheets, Casablanca street frames, Y2K technical trials &amp; past rotation records. Click any plate to inspect.
+                </p>
+            </div>
+
+            <div id="zine-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABOUT SECTION                                                         -->
+    <!-- ===================================================================== -->
+    <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-5">
+                <p class="font-pixel text-xs text-acid tracking-widest mb-2">03 // ZINE MANIFESTO</p>
+                <h2 class="font-condensed text-5xl sm:text-6xl uppercase tracking-tight text-dirty leading-none mb-6">
+                    ABOUT DONU<sup class="font-mono text-xl text-acid">®</sup>.
+                </h2>
+                <div class="p-4 border border-dashed border-concrete/60 bg-surface halftone-bg text-[11px] font-mono text-silver space-y-1.5">
+                    <p><span class="text-acid">ORIGIN:</span> CASABLANCA, MOROCCO</p>
+                    <p><span class="text-acid">FORMAT:</span> INDEPENDENT CLOTHING ARCHIVE</p>
+                    <p><span class="text-acid">EDITION:</span> NON-REPEATING ROTATIONS</p>
+                    <p><span class="text-acid">SIGNAL:</span> @DONUESSENTIALS</p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 border border-[#2D2D2A] bg-surface p-6 sm:p-10 space-y-6">
+                <p class="text-lg sm:text-2xl font-mono text-dirty leading-relaxed">
+                    DONU is an independent clothing archive based in Casablanca, Morocco.
+                </p>
+                <p class="text-base sm:text-xl font-mono text-silver leading-relaxed">
+                    A collection of vintage clothing, forgotten silhouettes and unusual pieces.
+                </p>
+                <p class="text-base sm:text-xl font-mono text-acid leading-relaxed font-bold">
+                    No mass production. No identical rotations. Just individual finds.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CONTACT SECTION                                                       -->
+    <!-- ===================================================================== -->
+    <section id="contact" class="border-t border-[#2B2B28] bg-surface/40 py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="mb-10">
+                <p class="font-pixel text-xs text-acid tracking-widest mb-1">04 // DIRECT TRANSMISSION</p>
+                <h2 class="font-condensed text-5xl sm:text-7xl uppercase tracking-tight text-dirty leading-none">
+                    CONTACT &amp; INQUIRIES.
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Direct Channels -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="border border-[#2D2D2A] bg-washed p-5 space-y-3">
+                        <p class="font-pixel text-xs text-acid">SOCIAL CHANNELS</p>
+                        <p class="text-xs text-silver leading-relaxed">
+                            Claims, sizing questions, Casablanca meetups &amp; archive drops run directly through Instagram and TikTok.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                            <a href="https://www.instagram.com/donuessentials?dmpr=aXN1andmbW15anUz&utm_source=qr" target="_blank" rel="noopener noreferrer"
+                               class="px-4 py-2.5 bg-acid text-washed font-pixel text-xs text-center hover:bg-dirty transition-colors">
+                                INSTAGRAM ↗
+                            </a>
+                            <a href="https://www.tiktok.com/@donuessentials?_r=1&_t=ZS-9CJHY7LOB0h" target="_blank" rel="noopener noreferrer"
+                               class="px-4 py-2.5 border border-dirty text-dirty hover:border-acid hover:text-acid font-pixel text-xs text-center transition-colors">
+                                TIKTOK ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="border border-[#2D2D2A] bg-washed p-5 space-y-2 text-xs font-mono">
+                        <p class="text-acid font-pixel text-xs">DISPATCH NOTES</p>
+                        <p class="text-silver">• Local pickup &amp; drop-offs in Casablanca.</p>
+                        <p class="text-silver">• Tracked shipping across Morocco.</p>
+                        <p class="text-silver">• Include exact ITEM code (e.g. DN-001) when messaging.</p>
+                    </div>
+                </div>
+
+                <!-- Interactive Inquiry / DM Message Builder -->
+                <div class="lg:col-span-7 border border-[#2D2D2A] bg-washed p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="font-pixel text-xs text-acid">COMPOSE DM / INQUIRY PACKET</span>
+                        <span class="text-[11px] font-mono text-concrete">@DONUESSENTIALS</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[11px] font-mono text-silver uppercase mb-1">YOUR HANDLE / NAME</label>
+                            <input id="inq-name" type="text" placeholder="@YOUR_HANDLE" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-xs font-mono text-dirty">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-mono text-silver uppercase mb-1">ITEM CODE / TOPIC</label>
+                            <input id="inq-item" type="text" placeholder="DN-001 / SIZING / DROP" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-xs font-mono text-dirty">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-mono text-silver uppercase mb-1">MESSAGE</label>
+                        <textarea id="inq-msg" rows="3" placeholder="Interested in DN-001 — still available in Casablanca?" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-xs font-mono text-dirty"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="copyInquiryPacket()" class="px-5 py-2.5 bg-acid text-washed font-pixel text-xs hover:bg-dirty transition-colors">
+                            COPY INQUIRY TEXT
+                        </button>
+                        <a href="https://www.instagram.com/donuessentials?dmpr=aXN1andmbW15anUz&utm_source=qr" target="_blank" rel="noopener noreferrer"
+                           class="px-4 py-2.5 border border-[#383834] hover:border-acid text-xs font-mono text-silver hover:text-acid transition-colors">
+                            OPEN INSTAGRAM TO PASTE ↗
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="border-t border-[#2B2B28] bg-washed py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div class="space-y-1">
+                <p class="font-condensed text-2xl sm:text-3xl tracking-wide text-dirty">
+                    DONU® / CASABLANCA, MOROCCO.
+                </p>
+                <p class="font-pixel text-xs text-acid tracking-widest">
+                    END OF TRANSMISSION_2006.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 text-xs font-pixel text-silver">
+                <a href="https://www.instagram.com/donuessentials?dmpr=aXN1andmbW15anUz&utm_source=qr" target="_blank" rel="noopener noreferrer" class="hover:text-acid transition-colors">INSTAGRAM</a>
+                <span class="text-concrete">|</span>
+                <a href="https://www.tiktok.com/@donuessentials?_r=1&_t=ZS-9CJHY7LOB0h" target="_blank" rel="noopener noreferrer" class="hover:text-acid transition-colors">TIKTOK</a>
+                <span class="text-concrete">|</span>
+                <a href="#contact" class="hover:text-acid transition-colors">CONTACT</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INDIVIDUAL PRODUCT VIEW / MODAL GALLERY                               -->
+    <!-- ===================================================================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/85 backdrop-blur-xs p-4 sm:p-6">
+        <div class="max-w-4xl mx-auto my-6 border border-acid bg-washed shadow-[8px_8px_0px_#B6FF00]">
+            <!-- Top bar -->
+            <div class="px-5 py-3.5 border-b border-[#2B2B28] bg-surface flex items-center justify-between">
+                <span id="modal-item-code" class="font-pixel text-xs text-acid">ITEM: DN-001</span>
+                <div class="flex items-center gap-2">
+                    <button id="modal-edit-btn" class="px-3 py-1 border border-[#383834] hover:border-acid text-[11px] font-mono text-silver hover:text-acid">
+                        EDIT ITEM
+                    </button>
+                    <button onclick="closeProductModal()" class="px-3 py-1 border border-acid text-acid hover:bg-acid hover:text-washed font-pixel text-xs">
+                        CLOSE [X]
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div id="product-modal-body" class="p-5 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ZINE PLATE LIGHTBOX MODAL                                             -->
+    <!-- ===================================================================== -->
+    <div id="zine-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/90 backdrop-blur-xs p-4 sm:p-6">
+        <div class="max-w-3xl mx-auto my-8 border border-acid bg-washed">
+            <div class="px-5 py-3.5 border-b border-[#2B2B28] bg-surface flex items-center justify-between">
+                <span id="zine-modal-title" class="font-pixel text-xs text-acid">ZINE DOCUMENT</span>
+                <button onclick="closeZineModal()" class="px-3 py-1 border border-acid text-acid hover:bg-acid hover:text-washed font-pixel text-xs">
+                    CLOSE [X]
+                </button>
+            </div>
+            <div id="zine-modal-body" class="p-5 sm:p-7 space-y-4">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ARCHIVE LISTING EDITOR MODAL (ADD / EDIT / DELETE)                      -->
+    <!-- ===================================================================== -->
+    <div id="editor-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/85 backdrop-blur-xs p-4 sm:p-6">
+        <div class="max-w-2xl mx-auto my-6 border border-acid bg-washed shadow-[8px_8px_0px_#B6FF00]">
+            <div class="px-5 py-3.5 border-b border-[#2B2B28] bg-surface flex items-center justify-between">
+                <span id="editor-heading" class="font-pixel text-xs text-acid">ARCHIVE EDITOR // NEW LISTING</span>
+                <button onclick="closeEditorModal()" class="px-3 py-1 border border-acid text-acid hover:bg-acid hover:text-washed font-pixel text-xs">
+                    CLOSE [X]
+                </button>
+            </div>
+
+            <form id="listing-form" onsubmit="saveListing(event)" class="p-5 sm:p-6 space-y-4 text-xs font-mono">
+                <input type="hidden" id="edit-id">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-silver uppercase mb-1">ITEM NAME *</label>
+                        <input id="edit-name" type="text" required placeholder="GOLDWIN G.H3O TECHNICAL JACKET" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                    </div>
+                    <div>
+                        <label class="block text-silver uppercase mb-1">BRAND *</label>
+                        <input id="edit-brand" type="text" required placeholder="GOLDWIN" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-silver uppercase mb-1">SIZE *</label>
+                        <input id="edit-size" type="text" required placeholder="L" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                    </div>
+                    <div>
+                        <label class="block text-silver uppercase mb-1">CONDITION *</label>
+                        <input id="edit-condition" type="text" required placeholder="8.5/10" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                    </div>
+                    <div>
+                        <label class="block text-silver uppercase mb-1">PRICE (MAD) *</label>
+                        <input id="edit-price" type="number" min="0" required placeholder="350" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                    </div>
+                    <div>
+                        <label class="block text-silver uppercase mb-1">ITEM NO. *</label>
+                        <input id="edit-code" type="text" required placeholder="DN-001" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-silver uppercase mb-1">CATEGORY</label>
+                        <select id="edit-category" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                            <option value="TECHNICAL">TECHNICAL</option>
+                            <option value="TOPS / JERSEYS">TOPS / JERSEYS</option>
+                            <option value="BOTTOMS / GEAR">BOTTOMS / GEAR</option>
+                            <option value="HARDWARE">HARDWARE</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-silver uppercase mb-1">AVAILABILITY</label>
+                        <select id="edit-status" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                            <option value="AVAILABLE">AVAILABLE</option>
+                            <option value="RESERVED">RESERVED</option>
+                            <option value="SOLD">SOLD</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-silver uppercase mb-1">CUSTOM IMAGE URL (OPTIONAL — LEAVE BLANK FOR ARCHIVE ILLUSTRATION)</label>
+                    <input id="edit-image" type="text" placeholder="https://... or local path" class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty">
+                </div>
+
+                <div>
+                    <label class="block text-silver uppercase mb-1">ARCHIVE / FABRIC NOTES</label>
+                    <textarea id="edit-notes" rows="2" placeholder="Seam-taped shell, drawcord hem, sourced for Casablanca rotation." class="w-full px-3 py-2 bg-surface border border-[#33332F] focus:border-acid focus:outline-none text-dirty"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-[#2B2B28]">
+                    <button type="button" id="delete-listing-btn" onclick="deleteCurrentListing()" class="hidden px-4 py-2 border border-red-500/70 text-red-400 hover:bg-red-500/20 font-pixel text-xs">
+                        DELETE ITEM
+                    </button>
+                    <div class="ml-auto flex items-center gap-3">
+                        <button type="button" onclick="closeEditorModal()" class="px-4 py-2 border border-[#383834] text-silver hover:text-dirty">CANCEL</button>
+                        <button type="submit" class="px-5 py-2 bg-acid text-washed font-pixel text-xs hover:bg-dirty">SAVE LISTING</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BAG / DM ORDER DRAWER                                                 -->
+    <!-- ===================================================================== -->
+    <div id="bag-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeBagDrawer()" class="fixed inset-0 bg-black/80 backdrop-blur-xs"></div>
+        <aside class="fixed top-0 right-0 h-full w-full max-w-md bg-washed border-l border-acid z-10 flex flex-col justify-between">
+            <div class="px-5 py-4 border-b border-[#2B2B28] bg-surface flex items-center justify-between">
+                <div>
+                    <h3 class="font-condensed text-3xl text-dirty leading-none">RESERVE BAG</h3>
+                    <p class="font-pixel text-[10px] text-acid mt-1">DM ORDER DISPATCH</p>
+                </div>
+                <button onclick="closeBagDrawer()" class="px-3 py-1 border border-acid text-acid font-pixel text-xs">ESC</button>
+            </div>
+
+            <div id="bag-items-list" class="flex-1 overflow-y-auto p-5 space-y-3 text-xs font-mono">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="p-5 border-t border-[#2B2B28] bg-surface space-y-4 text-xs font-mono">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-silver uppercase">TOTAL</span>
+                    <span id="bag-total-mad" class="font-pixel text-acid text-base">0 MAD</span>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-concrete uppercase mb-1">DM ORDER MESSAGE</label>
+                    <textarea id="bag-dm-text" readonly rows="4" class="w-full p-2.5 bg-washed border border-[#33332F] text-dirty text-[11px] resize-none focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="copyBagDM()" class="py-2.5 bg-acid text-washed font-pixel text-[10px] hover:bg-dirty">
+                        COPY DM
+                    </button>
+                    <a href="https://www.instagram.com/donuessentials?dmpr=aXN1andmbW15anUz&utm_source=qr" target="_blank" rel="noopener noreferrer"
+                       class="py-2.5 border border-dirty text-dirty hover:border-acid hover:text-acid font-pixel text-[10px] text-center">
+                        IG DM ↗
+                    </a>
+                    <a href="https://www.tiktok.com/@donuessentials?_r=1&_t=ZS-9CJHY7LOB0h" target="_blank" rel="noopener noreferrer"
+                       class="py-2.5 border border-dirty text-dirty hover:border-acid hover:text-acid font-pixel text-[10px] text-center">
+                        TIKTOK ↗
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'donu_underground_archive_v1';
+        const BAG_KEY = 'donu_reserve_bag_v1';
+
+        // Seeded Archive Listings (including required example DN-001)
+        const DEFAULT_LISTINGS = [
+            {
+                id: 'dn-001',
+                name: 'GOLDWIN G.H3O TECHNICAL JACKET',
+                brand: 'GOLDWIN',
+                size: 'L',
+                condition: '8.5/10',
+                price: 350,
+                code: 'DN-001',
+                category: 'TECHNICAL',
+                status: 'AVAILABLE',
+                spanClass: 'lg:col-span-7',
+                image: '',
+                notes: 'Early-2000s Japanese technical shell construction, storm collar, articulated elbows, subtle wear along cuff.'
+            },
+            {
+                id: 'dn-002',
+                name: 'SEOUL Y2K PARACHUTE CARGO PANTS',
+                brand: 'UNBRANDED ARCHIVE',
+                size: '32 / M-L',
+                condition: '9/10',
+                price: 420,
+                code: 'DN-002',
+                category: 'BOTTOMS / GEAR',
+                status: 'AVAILABLE',
+                spanClass: 'lg:col-span-5',
+                image: '',
+                notes: 'Wide leg silhouette, articulated knee pleats, ankle toggles, matte charcoal-black weave.'
+            },
+            {
+                id: 'dn-003',
+                name: '90S BLOKECORE STRIPE MATCH JERSEY',
+                brand: 'UMBRO / ARCHIVE',
+                size: 'XL',
+                condition: '8/10',
+                price: 280,
+                code: 'DN-003',
+                category: 'TOPS / JERSEYS',
+                status: 'AVAILABLE',
+                spanClass: 'lg:col-span-5',
+                image: '',
+                notes: 'Boxy retro pitch fit, jacquard knit texture, classic raglan shoulder line.'
+            },
+            {
+                id: 'dn-004',
+                name: 'MODDED PSP-3000 + CUSTOM SHELL',
+                brand: 'SONY / DONU LAB',
+                size: 'ONE SIZE',
+                condition: '9/10',
+                price: 950,
+                code: 'DN-004',
+                category: 'HARDWARE',
+                status: 'RESERVED',
+                spanClass: 'lg:col-span-7',
+                image: '',
+                notes: 'Tested handheld unit preloaded with classic early-2000s titles & custom theme.'
+            },
+            {
+                id: 'dn-005',
+                name: 'HEAVYWEIGHT ZINE PRINT LONGSLEEVE',
+                brand: 'DONU® EDITION',
+                size: 'L',
+                condition: 'NEW / 10/10',
+                price: 240,
+                code: 'DN-005',
+                category: 'TOPS / JERSEYS',
+                status: 'AVAILABLE',
+                spanClass: 'lg:col-span-6',
+                image: '',
+                notes: 'Acid-green screenprint hit over washed black jersey cotton. Limited Casablanca run.'
+            },
+            {
+                id: 'dn-006',
+                name: 'RIPSTOP UTILITY SLING VEST',
+                brand: 'TECH SURPLUS',
+                size: 'OS / ADJUSTABLE',
+                condition: '8.5/10',
+                price: 310,
+                code: 'DN-006',
+                category: 'BOTTOMS / GEAR',
+                status: 'SOLD',
+                spanClass: 'lg:col-span-6',
+                image: '',
+                notes: 'Multi-pocket modular rig designed to layer over oversized hoodies or technical shells.'
+            }
+        ];
+
+        // Zine Archive Plates ("DOCUMENTS FROM THE UNDERGROUND.")
+        const ZINE_PLATES = [
+            {
+                issue: 'ISSUE 01 // PLATE A',
+                date: 'OCT 2005 — CASABLANCA',
+                title: 'CORNICHE NIGHT SHELL TEST',
+                caption: 'Photocopied street test in weatherproof nylon & baggy cargos after midnight.',
+                accent: '#FF1E2D'
+            },
+            {
+                issue: 'ISSUE 01 // PLATE B',
+                date: 'JAN 2006 — SHIBUYA / CASA',
+                title: 'POCKET HARDWARE & SCANLINES',
+                caption: 'Handheld consoles, worn zip pulls, and high-contrast zine xerox spreads.',
+                accent: '#E5E5DC'
+            },
+            {
+                issue: 'ISSUE 02 // PLATE C',
+                date: 'APR 2006 — DERB GHALLEF FINDS',
+                title: 'FORGOTTEN SILHOUETTES #09',
+                caption: 'One-of-one rack pulls catalogued before the rotation disappears.',
+                accent: '#B80014'
+            }
+        ];
+
+        let listings = [];
+        let bag = [];
+        let activeCategory = 'ALL';
+        let activeModalItemId = null;
+
+        // Bespoke illustration generator per item category/code
+        function getItemArtwork(item, heightClass = 'h-64 sm:h-72') {
+            if (item.image && item.image.trim() !== '') {
+                const safeSrc = item.image.replace(/"/g, '&quot;');
+                return `<img src="${safeSrc}" alt="${item.name}" onerror="this.style.display='none'" class="w-full ${heightClass} object-cover grayscale contrast-125">`;
+            }
+
+            if (item.category === 'HARDWARE') {
+                return `
+                <svg viewBox="0 0 500 300" class="w-full ${heightClass} bg-surface2" role="img" aria-label="${item.name}">
+                    <rect width="500" height="300" fill="#171715"/>
+                    <circle cx="250" cy="150" r="105" fill="none" stroke="#2a2a27" stroke-width="1.5" stroke-dasharray="6 6"/>
+                    <rect x="75" y="72" width="350" height="156" rx="48" fill="#101010" stroke="#E5E5DC" stroke-width="2.5"/>
+                    <rect x="155" y="92" width="190" height="116" fill="#0b0b0a" stroke="#B6FF00" stroke-width="2"/>
+                    <text x="250" y="156" fill="#B6FF00" font-family="Silkscreen, monospace" font-size="18" text-anchor="middle">${item.code}</text>
+                    <circle cx="115" cy="135" r="14" fill="none" stroke="#E5E5DC" stroke-width="2"/>
+                    <circle cx="385" cy="135" r="14" fill="none" stroke="#B6FF00" stroke-width="2"/>
+                </svg>`;
+            }
+
+            if (item.category === 'BOTTOMS / GEAR') {
+                return `
+                <svg viewBox="0 0 500 300" class="w-full ${heightClass} bg-surface2" role="img" aria-label="${item.name}">
+                    <rect width="500" height="300" fill="#171715"/>
+                    <path d="M170 40 L330 40 L365 260 L265 260 L250 135 L235 260 L135 260 Z" fill="#11110f" stroke="#E5E5DC" stroke-width="2.5" stroke-linejoin="round"/>
+                    <rect x="122" y="135" width="44" height="66" fill="#1a1a17" stroke="#B6FF00" stroke-width="1.5"/>
+                    <rect x="334" y="135" width="44" height="66" fill="#1a1a17" stroke="#B6FF00" stroke-width="1.5"/>
+                    <text x="425" y="52" fill="#7A7A72" font-family="Space Mono, monospace" font-size="11" text-anchor="end">${item.size}</text>
+                </svg>`;
+            }
+
+            if (item.category === 'TOPS / JERSEYS') {
+                return `
+                <svg viewBox="0 0 500 300" class="w-full ${heightClass} bg-surface2" role="img" aria-label="${item.name}">
+                    <rect width="500" height="300" fill="#171715"/>
+                    <path d="M165 48 L335 48 L410 105 L372 145 L330 115 L330 258 L170 258 L170 115 L128 145 L90 105 Z" fill="#11110f" stroke="#E5E5DC" stroke-width="2.5" stroke-linejoin="round"/>
+                    <line x1="210" y1="48" x2="210" y2="258" stroke="#B6FF00" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.75"/>
+                    <line x1="290" y1="48" x2="290" y2="258" stroke="#B6FF00" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.75"/>
+                    <text x="250" y="165" fill="#E5E5DC" font-family="Anton, sans-serif" font-size="38" text-anchor="middle">${item.code}</text>
+                </svg>`;
+            }
+
+            // Default: TECHNICAL shell / jacket
+            return `
+            <svg viewBox="0 0 500 300" class="w-full ${heightClass} bg-surface2" role="img" aria-label="${item.name}">
+                <rect width="500" height="300" fill="#171715"/>
+                <path d="M168 42 L332 42 L418 106 L376 150 L332 116 L332 262 L168 262 L168 116 L124 150 L82 106 Z" fill="#11110f" stroke="#E5E5DC" stroke-width="2.5" stroke-linejoin="round"/>
+                <line x1="250" y1="42" x2="250" y2="262" stroke="#B6FF00" stroke-width="2"/>
+                <rect x="186" y="128" width="44" height="54" fill="none" stroke="#A8A89E" stroke-width="1.5"/>
+                <rect x="270" y="128" width="44" height="54" fill="none" stroke="#A8A89E" stroke-width="1.5"/>
+                <text x="250" y="232" fill="#B6FF00" font-family="Silkscreen, monospace" font-size="13" text-anchor="middle">${item.brand}</text>
+            </svg>`;
+        }
+
+        function getZinePlateArtwork(plate) {
+            return `
+            <svg viewBox="0 0 480 300" class="w-full h-56 bg-washed" role="img" aria-label="${plate.title}">
+                <rect width="480" height="300" fill="#121210"/>
+                <rect x="14" y="14" width="452" height="272" fill="none" stroke="#2c2c28" stroke-width="1.5"/>
+                <line x1="0" y1="88" x2="480" y2="88" stroke="#22221f" stroke-width="1"/>
+                <line x1="0" y1="212" x2="480" y2="212" stroke="#22221f" stroke-width="1"/>
+                <circle cx="240" cy="150" r="68" fill="none" stroke="${plate.accent}" stroke-width="2" stroke-dasharray="8 6"/>
+                <path d="M140 190 L220 110 L290 175 L350 120" fill="none" stroke="#E5E5DC" stroke-width="3"/>
+                <text x="28" y="40" fill="${plate.accent}" font-family="Silkscreen, monospace" font-size="12">${plate.issue}</text>
+                <text x="28" y="264" fill="#A8A89E" font-family="Space Mono, monospace" font-size="11">${plate.date}</text>
+            </svg>`;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+        function hideToast() {
+            document.getElementById('toast-banner').classList.add('hidden');
+        }
+
+        // State persistence
+        function loadState() {
+            try {
+                const savedListings = localStorage.getItem(STORAGE_KEY);
+                listings = savedListings ? JSON.parse(savedListings) : [...DEFAULT_LISTINGS];
+            } catch (e) {
+                listings = [...DEFAULT_LISTINGS];
+            }
+            try {
+                const savedBag = localStorage.getItem(BAG_KEY);
+                bag = savedBag ? JSON.parse(savedBag) : [];
+            } catch (e) {
+                bag = [];
+            }
+        }
+
+        function persistListings() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
+            } catch (e) {}
+        }
+
+        function persistBag() {
+            try {
+                localStorage.setItem(BAG_KEY, JSON.stringify(bag));
+            } catch (e) {}
+        }
+
+        function resetListingsToDefault() {
+            listings = [...DEFAULT_LISTINGS];
+            persistListings();
+            renderCatalog();
+            showToast('ROTATION RESET TO DEFAULT ARCHIVE.');
+        }
+
+        // Category Filter
+        function setCategoryFilter(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn px-3.5 py-1.5 bg-acid text-washed font-pixel text-xs uppercase whitespace-nowrap';
+                } else {
+                    btn.className = 'cat-btn px-3.5 py-1.5 border border-[#33332F] text-silver hover:border-acid hover:text-acid font-pixel text-xs uppercase whitespace-nowrap transition-colors';
+                }
+            });
+            renderCatalog();
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'AVAILABLE') {
+                return `<span class="px-2 py-0.5 bg-acid text-washed font-pixel text-[10px] font-bold">AVAILABLE</span>`;
+            }
+            if (status === 'RESERVED') {
+                return `<span class="px-2 py-0.5 border border-acid text-acid font-pixel text-[10px]">RESERVED</span>`;
+            }
+            return `<span class="px-2 py-0.5 border border-concrete text-concrete font-pixel text-[10px]">SOLD</span>`;
+        }
+
+        // Render Catalog Grid
+        function renderCatalog() {
+            const grid = document.getElementById('product-grid');
+            const q = (document.getElementById('catalog-search')?.value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('status-filter')?.value || 'ALL';
+
+            const filtered = listings.filter(item => {
+                const catMatch = activeCategory === 'ALL' || item.category === activeCategory;
+                const statusMatch = statusFilter === 'ALL' || item.status === statusFilter;
+                const textMatch = !q ||
+                    item.name.toLowerCase().includes(q) ||
+                    item.brand.toLowerCase().includes(q) ||
+                    item.code.toLowerCase().includes(q) ||
+                    item.size.toLowerCase().includes(q);
+                return catMatch && statusMatch && textMatch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full border border-dashed border-[#33332F] p-10 text-center space-y-3">
+                        <p class="font-pixel text-sm text-acid">NO MATCHING ARCHIVE PIECES.</p>
+                        <button onclick="clearFilters()" class="px-4 py-2 border border-dirty text-xs font-mono text-dirty hover:border-acid hover:text-acid">
+                            CLEAR FILTERS
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((item, idx) => {
+                const colSpan = item.spanClass || (idx % 3 === 0 ? 'lg:col-span-7' : 'lg:col-span-5');
+                return `
+                <article class="archive-card ${colSpan} flex flex-col justify-between overflow-hidden">
+                    <!-- Top Meta Strip -->
+                    <div class="px-4 py-2.5 border-b border-[#262623] flex items-center justify-between gap-2 text-[11px] font-mono">
+                        <span class="text-acid font-bold">ITEM: ${item.code}</span>
+                        ${getStatusBadge(item.status)}
+                    </div>
+
+                    <!-- Clickable Artwork + Hover Spec Drawer -->
+                    <div class="relative cursor-pointer group" onclick="openProductModal('${item.id}')">
+                        ${getItemArtwork(item)}
+                        <div class="hover-drawer absolute inset-x-0 bottom-0 bg-washed/95 border-t border-acid/60 px-4 py-2.5 flex items-center justify-between text-[11px] font-mono">
+                            <span class="text-silver truncate pr-2">${item.notes || 'Inspect archive piece & gallery'}</span>
+                            <span class="text-acid font-pixel text-[10px] shrink-0">INSPECT →</span>
+                        </div>
+                    </div>
+
+                    <!-- Required Product Metadata -->
+                    <div class="p-4 sm:p-5 space-y-3 border-t border-[#262623]">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-mono text-silver uppercase">${item.brand}</p>
+                                <button onclick="openProductModal('${item.id}')" class="text-left font-condensed text-2xl sm:text-3xl tracking-tight text-dirty hover:text-acid leading-tight mt-0.5">
+                                    ${item.name}
+                                </button>
+                            </div>
+                            <span class="font-pixel text-base sm:text-lg text-acid shrink-0">${Number(item.price).toLocaleString()} MAD</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#22221F] text-[11px] font-mono text-silver">
+                            <div>SIZE: <span class="text-dirty">${item.size}</span></div>
+                            <div class="text-right">CONDITION: <span class="text-dirty">${item.condition}</span></div>
+                        </div>
+
+                        <div class="pt-2 flex items-center gap-2">
+                            <button onclick="addToBag('${item.id}')" ${item.status === 'SOLD' ? 'disabled' : ''}
+                                    class="flex-1 py-2.5 px-3 ${item.status === 'SOLD' ? 'border border-[#2b2b28] text-concrete cursor-not-allowed' : 'bg-acid text-washed hover:bg-dirty'} font-pixel text-xs uppercase transition-colors">
+                                ${item.status === 'SOLD' ? 'SOLD OUT' : 'ADD TO BAG'}
+                            </button>
+                            <button onclick="openProductModal('${item.id}')" class="py-2.5 px-3.5 border border-[#383834] hover:border-acid text-xs font-mono text-dirty hover:text-acid">
+                                VIEW
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function clearFilters() {
+            document.getElementById('catalog-search').value = '';
+            document.getElementById('status-filter').value = 'ALL';
+            setCategoryFilter('ALL');
+        }
+
+        // Individual Product Modal View
+        function openProductModal(id) {
+            const item = listings.find(p => p.id === id);
+            if (!item) return;
+            activeModalItemId = item.id;
+
+            document.getElementById('modal-item-code').textContent = `ITEM: ${item.code} // ${item.category}`;
+            document.getElementById('modal-edit-btn').onclick = () => {
+                closeProductModal();
+                openEditorModal(item.id);
+            };
+
+            const dmSample = `Hey @donuessentials, interested in ${item.name} — ITEM: ${item.code} (${item.size}, ${item.price} MAD). Is it still available?`;
+
+            document.getElementById('product-modal-body').innerHTML = `
+                <div class="md:col-span-7 space-y-3">
+                    <div id="modal-main-stage" class="border border-[#2E2E2B]">
+                        ${getItemArtwork(item, 'h-72 sm:h-80')}
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-[10px] font-mono">
+                        <button onclick="switchModalPlate('${item.id}', 'FRONT')" class="py-2 border border-acid bg-acid/15 text-acid font-pixel">PLATE 01: FRONT</button>
+                        <button onclick="switchModalPlate('${item.id}', 'DETAIL')" class="py-2 border border-[#33332F] text-silver hover:border-acid hover:text-acid font-pixel">PLATE 02: DETAIL</button>
+                        <button onclick="switchModalPlate('${item.id}', 'SPEC')" class="py-2 border border-[#33332F] text-silver hover:border-acid hover:text-acid font-pixel">PLATE 03: SPEC</button>
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-mono text-silver">${item.brand}</span>
+                            ${getStatusBadge(item.status)}
+                        </div>
+                        <h3 class="font-condensed text-3xl sm:text-4xl text-dirty leading-tight">${item.name}</h3>
+                        <p class="font-pixel text-2xl text-acid">${Number(item.price).toLocaleString()} MAD</p>
+
+                        <div class="border-y border-[#262623] py-3 space-y-1.5 text-xs font-mono">
+                            <p><span class="text-concrete">SIZE:</span> <span class="text-dirty">${item.size}</span></p>
+                            <p><span class="text-concrete">CONDITION:</span> <span class="text-dirty">${item.condition}</span></p>
+                            <p><span class="text-concrete">ITEM:</span> <span class="text-acid">${item.code}</span></p>
+                        </div>
+
+                        <p class="text-xs font-mono text-silver leading-relaxed">
+                            ${item.notes || 'Curated independent archive piece in Casablanca.'}
+                        </p>
+                    </div>
+
+                    <div class="space-y-2.5 pt-2">
+                        <button onclick="addToBag('${item.id}')" ${item.status === 'SOLD' ? 'disabled' : ''}
+                                class="w-full py-3 ${item.status === 'SOLD' ? 'border border-[#2b2b28] text-concrete' : 'bg-acid text-washed hover:bg-dirty'} font-pixel text-xs uppercase">
+                            ${item.status === 'SOLD' ? 'SOLD OUT' : 'ADD TO BAG'}
+                        </button>
+                        <button onclick="copyTextDirect(\`${dmSample.replace(/`/g, '')}\`, 'ITEM DM MESSAGE COPIED.')"
+                                class="w-full py-2.5 border border-[#383834] hover:border-acid text-xs font-mono text-dirty hover:text-acid">
+                            COPY DM MESSAGE FOR THIS ITEM
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="https://www.instagram.com/donuessentials?dmpr=aXN1andmbW15anUz&utm_source=qr" target="_blank" rel="noopener noreferrer"
+                               class="py-2 border border-[#33332F] hover:border-acid text-center font-pixel text-[10px] text-silver hover:text-acid">
+                                INSTAGRAM ↗
+                            </a>
+                            <a href="https://www.tiktok.com/@donuessentials?_r=1&_t=ZS-9CJHY7LOB0h" target="_blank" rel="noopener noreferrer"
+                               class="py-2 border border-[#33332F] hover:border-acid text-center font-pixel text-[10px] text-silver hover:text-acid">
+                                TIKTOK ↗
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function switchModalPlate(id, mode) {
+            const item = listings.find(p => p.id === id);
+            const stage = document.getElementById('modal-main-stage');
+            if (!item || !stage) return;
+
+            if (mode === 'FRONT') {
+                stage.innerHTML = getItemArtwork(item, 'h-72 sm:h-80');
+            } else if (mode === 'DETAIL') {
+                stage.innerHTML = `
+                <div class="h-72 sm:h-80 bg-surface2 halftone-bg p-6 flex flex-col justify-between">
+                    <div class="flex justify-between font-pixel text-xs text-acid">
+                        <span>CLOSE-UP // FABRIC &amp; SEAMS</span>
+                        <span>${item.condition}</span>
+                    </div>
+                    <div class="border border-acid/40 bg-washed/90 p-5 space-y-2 text-xs font-mono">
+                        <p class="text-dirty font-bold">${item.name}</p>
+                        <p class="text-silver">BRAND: ${item.brand} | SIZE: ${item.size}</p>
+                        <p class="text-acid">${item.notes || ' inspected archive find.'}</p>
+                    </div>
+                    <p class="text-[11px] font-mono text-concrete">DONU® CASABLANCA ARCHIVE RECORD</p>
+                </div>`;
+            } else {
+                stage.innerHTML = `
+                <div class="h-72 sm:h-80 bg-washed p-6 flex flex-col justify-center space-y-3 font-mono text-xs">
+                    <p class="font-pixel text-acid text-sm">ARCHIVE SPEC SHEET // ${item.code}</p>
+                    <div class="border-t border-[#2B2B28] pt-3 space-y-1.5 text-silver">
+                        <p>ITEM CODE: <span class="text-dirty">${item.code}</span></p>
+                        <p>CATEGORY: <span class="text-dirty">${item.category}</span></p>
+                        <p>BRAND: <span class="text-dirty">${item.brand}</span></p>
+                        <p>SIZE: <span class="text-dirty">${item.size}</span></p>
+                        <p>CONDITION: <span class="text-dirty">${item.condition}</span></p>
+                        <p>PRICE: <span class="text-acid font-bold">${Number(item.price).toLocaleString()} MAD</span></p>
+                        <p>AVAILABILITY: <span class="text-dirty">${item.status}</span></p>
+                    </div>
+                </div>`;
+            }
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+            activeModalItemId = null;
+        }
+
+        // Archive Listing Editor Modal
+        function openEditorModal(id = null) {
+            const form = document.getElementById('listing-form');
+            const delBtn = document.getElementById('delete-listing-btn');
+            const heading = document.getElementById('editor-heading');
+
+            if (id) {
+                const item = listings.find(p => p.id === id);
+                if (!item) return;
+                heading.textContent = `ARCHIVE EDITOR // EDIT ${item.code}`;
+                document.getElementById('edit-id').value = item.id;
+                document.getElementById('edit-name').value = item.name;
+                document.getElementById('edit-brand').value = item.brand;
+                document.getElementById('edit-size').value = item.size;
+                document.getElementById('edit-condition').value = item.condition;
+                document.getElementById('edit-price').value = item.price;
+                document.getElementById('edit-code').value = item.code;
+                document.getElementById('edit-category').value = item.category;
+                document.getElementById('edit-status').value = item.status;
+                document.getElementById('edit-image').value = item.image || '';
+                document.getElementById('edit-notes').value = item.notes || '';
+                delBtn.classList.remove('hidden');
+            } else {
+                heading.textContent = 'ARCHIVE EDITOR // NEW LISTING';
+                form.reset();
+                document.getElementById('edit-id').value = '';
+                const nextNum = String(listings.length + 1).padStart(3, '0');
+                document.getElementById('edit-code').value = `DN-${nextNum}`;
+                document.getElementById('edit-condition').value = '9/10';
+                delBtn.classList.add('hidden');
+            }
+
+            document.getElementById('editor-modal').classList.remove('hidden');
+        }
+
+        function closeEditorModal() {
+            document.getElementById('editor-modal').classList.add('hidden');
+        }
+
+        function saveListing(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('edit-id').value;
+            const codeVal = document.getElementById('edit-code').value.trim().toUpperCase();
+            const payload = {
+                id: existingId || ('dn-' + Date.now()),
+                name: document.getElementById('edit-name').value.trim().toUpperCase(),
+                brand: document.getElementById('edit-brand').value.trim().toUpperCase(),
+                size: document.getElementById('edit-size').value.trim().toUpperCase(),
+                condition: document.getElementById('edit-condition').value.trim().toUpperCase(),
+                price: Number(document.getElementById('edit-price').value) || 0,
+                code: codeVal,
+                category: document.getElementById('edit-category').value,
+                status: document.getElementById('edit-status').value,
+                image: document.getElementById('edit-image').value.trim(),
+                notes: document.getElementById('edit-notes').value.trim(),
+                spanClass: existingId
+                    ? (listings.find(x => x.id === existingId)?.spanClass || 'lg:col-span-6')
+                    : (listings.length % 2 === 0 ? 'lg:col-span-7' : 'lg:col-span-5')
+            };
+
+            if (existingId) {
+                listings = listings.map(item => item.id === existingId ? payload : item);
+                showToast(`UPDATED ${payload.code}.`);
+            } else {
+                listings.unshift(payload);
+                showToast(`ADDED ${payload.code} TO ROTATION.`);
+            }
+
+            persistListings();
+            renderCatalog();
+            closeEditorModal();
+        }
+
+        function deleteCurrentListing() {
+            const existingId = document.getElementById('edit-id').value;
+            if (!existingId) return;
+            listings = listings.filter(item => item.id !== existingId);
+            bag = bag.filter(item => item.id !== existingId);
+            persistListings();
+            persistBag();
+            renderCatalog();
+            updateBagUI();
+            closeEditorModal();
+            showToast('LISTING REMOVED FROM ARCHIVE.');
+        }
+
+        // Zine Archive Gallery ("DOCUMENTS FROM THE UNDERGROUND.")
+        function renderZinePlates() {
+            const grid = document.getElementById('zine-grid');
+            grid.innerHTML = ZINE_PLATES.map((plate, idx) => `
+                <article onclick="openZineModal(${idx})" class="border border-[#2D2D2A] hover:border-acid bg-washed cursor-pointer transition-colors group">
+                    <div class="overflow-hidden border-b border-[#262623]">
+                        <div class="group-hover:scale-[1.02] transition-transform duration-200">
+                            ${getZinePlateArtwork(plate)}
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-1.5">
+                        <div class="flex items-center justify-between text-[10px] font-pixel text-acid">
+                            <span>${plate.issue}</span>
+                            <span class="text-concrete">PLATE ↗</span>
+                        </div>
+                        <h3 class="font-condensed text-2xl text-dirty group-hover:text-acid">${plate.title}</h3>
+                        <p class="text-xs font-mono text-silver leading-relaxed">${plate.caption}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openZineModal(idx) {
+            const plate = ZINE_PLATES[idx];
+            if (!plate) return;
+            document.getElementById('zine-modal-title').textContent = `${plate.issue} // ${plate.title}`;
+            document.getElementById('zine-modal-body').innerHTML = `
+                ${getZinePlateArtwork(plate).replace('h-56', 'h-72 sm:h-96')}
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#262623] text-xs font-mono">
+                    <span class="text-acid">${plate.date}</span>
+                    <span class="text-silver">${plate.caption}</span>
+                </div>
+            `;
+            document.getElementById('zine-modal').classList.remove('hidden');
+        }
+
+        function closeZineModal() {
+            document.getElementById('zine-modal').classList.add('hidden');
+        }
+
+        // Bag & DM Order Drawer
+        function addToBag(id) {
+            const item = listings.find(p => p.id === id);
+            if (!item || item.status === 'SOLD') return;
+            const found = bag.find(b => b.id === id);
+            if (found) {
+                found.qty += 1;
+            } else {
+                bag.push({ id: item.id, qty: 1 });
+            }
+            persistBag();
+            updateBagUI();
+            openBagDrawer();
+            showToast(`${item.code} ADDED TO BAG.`);
+        }
+
+        function changeBagQty(id, delta) {
+            const entry = bag.find(b => b.id === id);
+            if (!entry) return;
+            entry.qty += delta;
+            if (entry.qty <= 0) {
+                bag = bag.filter(b => b.id !== id);
+            }
+            persistBag();
+            updateBagUI();
+        }
+
+        function updateBagUI() {
+            const totalCount = bag.reduce((acc, b) => acc + b.qty, 0);
+            document.getElementById('header-bag-count').textContent = `[${totalCount}]`;
+
+            const listEl = document.getElementById('bag-items-list');
+            const totalEl = document.getElementById('bag-total-mad');
+            const dmTextarea = document.getElementById('bag-dm-text');
+
+            if (bag.length === 0) {
+                listEl.innerHTML = `
+                    <div class="border border-dashed border-[#33332F] p-8 text-center text-silver">
+                        BAG IS EMPTY. SELECT AN ITEM FROM CURRENT ROTATION.
+                    </div>`;
+                totalEl.textContent = '0 MAD';
+                dmTextarea.value = '';
+                return;
+            }
+
+            let sumMAD = 0;
+            const lines = [];
+
+            listEl.innerHTML = bag.map(entry => {
+                const item = listings.find(p => p.id === entry.id);
+                if (!item) return '';
+                const lineTotal = item.price * entry.qty;
+                sumMAD += lineTotal;
+                lines.push(`- ${entry.qty}x ${item.name} [${item.code} / Size ${item.size}] — ${lineTotal.toLocaleString()} MAD`);
+
+                return `
+                <div class="p-3.5 border border-[#2D2D2A] bg-surface space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="font-pixel text-[10px] text-acid">${item.code} // SIZE ${item.size}</p>
+                            <p class="text-dirty font-bold mt-0.5">${item.name}</p>
+                        </div>
+                        <button onclick="changeBagQty('${item.id}', -999)" class="text-concrete hover:text-acid">[X]</button>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <div class="inline-flex items-center border border-[#383834]">
+                            <button onclick="changeBagQty('${item.id}', -1)" class="px-2.5 py-0.5 text-silver hover:text-acid">-</button>
+                            <span class="px-2.5 py-0.5 text-dirty border-x border-[#383834]">${entry.qty}</span>
+                            <button onclick="changeBagQty('${item.id}', 1)" class="px-2.5 py-0.5 text-silver hover:text-acid">+</button>
+                        </div>
+                        <span class="font-pixel text-xs text-acid">${lineTotal.toLocaleString()} MAD</span>
+                    </div>
+                </div>`;
+            }).join('');
+
+            totalEl.textContent = `${sumMAD.toLocaleString()} MAD`;
+            dmTextarea.value = `DONU® ARCHIVE ORDER (@donuessentials):\n${lines.join('\n')}\nTOTAL: ${sumMAD.toLocaleString()} MAD\nCasablanca / Shipping`;
+        }
+
+        function openBagDrawer() {
+            document.getElementById('bag-drawer').classList.remove('hidden');
+        }
+
+        function closeBagDrawer() {
+            document.getElementById('bag-drawer').classList.add('hidden');
+        }
+
+        function copyTextDirect(text, msg) {
+            const helper = document.createElement('textarea');
+            helper.value = text;
+            document.body.appendChild(helper);
+            helper.select();
+            document.execCommand('copy');
+            document.body.removeChild(helper);
+            showToast(msg || 'COPIED TO CLIPBOARD.');
+        }
+
+        function copyBagDM() {
+            const val = document.getElementById('bag-dm-text').value;
+            if (!val) return;
+            copyTextDirect(val, 'DM ORDER COPIED — PASTE IN IG OR TIKTOK.');
+        }
+
+        function copyInquiryPacket() {
+            const handle = document.getElementById('inq-name').value.trim() || 'Archive Member';
+            const topic = document.getElementById('inq-item').value.trim() || 'General Inquiry';
+            const body = document.getElementById('inq-msg').value.trim() || 'Hey @donuessentials, reaching out regarding the archive.';
+            const packet = `DONU® INQUIRY (${topic})\nFrom: ${handle}\n${body}`;
+            copyTextDirect(packet, 'INQUIRY PACKET COPIED.');
+        }
+
+        function toggleMobileMenu(open) {
+            const drawer = document.getElementById('mobile-drawer');
+            if (open) drawer.classList.remove('hidden');
+            else drawer.classList.add('hidden');
+        }
+
+        // Procedural photocopy noise canvas
+        function initPhotocopyGrain() {
+            const canvas = document.getElementById('grain-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = 160;
+            const h = 160;
+            canvas.width = w;
+            canvas.height = h;
+            const img = ctx.createImageData(w, h);
+            for (let i = 0; i < img.data.length; i += 4) {
+                const v = Math.floor(Math.random() * 255);
+                img.data[i] = v;
+                img.data[i + 1] = v;
+                img.data[i + 2] = v;
+                img.data[i + 3] = 255;
+            }
+            ctx.putImageData(img, 0, 0);
+            canvas.style.backgroundRepeat = 'repeat';
+            canvas.style.backgroundSize = '160px 160px';
+        }
+
+        // Custom cursor setup for fine pointer devices
+        function initCustomCursor() {
+            if (!window.matchMedia('(pointer: fine)').matches) return;
+            const cursor = document.getElementById('donu-cursor');
+            if (!cursor) return;
+            document.body.classList.add('has-custom-cursor');
+            cursor.style.display = 'block';
+
+            window.addEventListener('mousemove', e => {
+                cursor.style.left = `${e.clientX}px`;
+                cursor.style.top = `${e.clientY}px`;
+            }, { passive: true });
+
+            document.addEventListener('mouseover', e => {
+                const interactive = e.target.closest('a, button, input, select, textarea, [onclick]');
+                cursor.classList.toggle('cursor-active', Boolean(interactive));
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initPhotocopyGrain();
+            initCustomCursor();
+            renderCatalog();
+            renderZinePlates();
+            updateBagUI();
+        });
+    </script>
+</body>
+</html>
